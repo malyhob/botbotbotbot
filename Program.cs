@@ -1,12 +1,25 @@
-﻿using System;
+﻿using Microsoft.Extensions.Hosting;
+using NetCord.Hosting.Gateway;
+using NetCord.Hosting.Services.ApplicationCommands;
 
 namespace botbot; // i have no name idea
 
-class Program
+internal class Program
 {
-    static void Main(string[] args)
+    private static async Task Main(string[] args)
     {
-        Console.WriteLine("Guten Morgen!");
+        
+        
 
+        var builder = Host.CreateApplicationBuilder(args);
+        builder.Services
+            .AddDiscordGateway()
+            .AddApplicationCommands();
+        
+        var host = builder.Build();
+
+        host.AddSlashCommand("viber","test command",()=>"vajber");
+        
+        await host.RunAsync();
     }
 }
