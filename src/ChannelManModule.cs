@@ -28,8 +28,23 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
     Contexts = [InteractionContextType.Guild])]
     public string AddChannel(string channelName)
     {
+        channelName = channelName.Trim();
+        channelName = channelName.Length <= 51 ? channelName : channelName.Substring(0, 51);
         bool s = Global.AddChannel(channelName);
         return s ? $"added {channelName}" : $"channel {channelName} already exists";
+    }
+
+    [SlashCommand("addchannels", "adds multiple channel names, split by /",
+    Contexts = [InteractionContextType.Guild])]
+    public string AddChannelGroup(string channelName)
+    {
+        string[] channelNames = channelName.Split('/');
+        bool s = false;
+        foreach (string name in channelNames)
+        {
+            s = Global.AddChannel(name) || s;
+        }
+        return s ? $"success" : $"failed";
     }
 
     [SlashCommand("removechannel", "removes a channel name",DefaultGuildPermissions = Permissions.ManageChannels,
