@@ -1,5 +1,6 @@
 using NetCord.Services.ApplicationCommands;
 using NetCord;
+using System.Text;
 
 namespace botbot;
 
@@ -11,7 +12,19 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
         return "vajber";
     }
 
-    [SlashCommand("addchannel", "adds a channel name",DefaultGuildPermissions = Permissions.ManageChannels,
+    [SlashCommand("lschannel", "list channel names")]
+    public string LsChannel()
+    {
+        StringBuilder sb = new StringBuilder();
+        foreach (string name in Global.channelNames)
+        {
+            sb.Append(name+ ", ");
+        }
+
+        return "channels: " + sb.ToString();
+    }
+
+    [SlashCommand("addchannel", "adds a channel name",
     Contexts = [InteractionContextType.Guild])]
     public string AddChannel(string channelName)
     {
@@ -44,16 +57,17 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
     }
 
     [SlashCommand("shuffle", "shuffle channel names")]
-    public string Shuffle()
+    public async Task<string> Shuffle()
     {
         string[] names = Global.channelIds.Select(i => Global.GetRandomName()).ToArray();
+        if (Context.Guild == null){return "failed";}
+        var channels = await Context.Guild.GetChannelsAsync();
 
         foreach (var (name, channelId) in names.Zip(Global.channelIds))
         {
-            if (Context.Guild == null){continue;}
-            var channel = Context.Guild.GetChannelsAsync().Result.FirstOrDefault(c => c.Id == (ulong)channelId);
+            var channel = channels.FirstOrDefault(c => c.Id == (ulong)channelId);
             if (channel == null){return "failed";}
-            channel.ModifyAsync(properties => properties.Name = name).Wait();
+            await channel.ModifyAsync(properties => properties.Name = name);
         }
 
         return $"shuffled {names.Length} channels";

@@ -2,6 +2,7 @@
 using NetCord.Hosting.Gateway;
 using NetCord.Hosting.Services;
 using NetCord.Hosting.Services.ApplicationCommands;
+using NetCord.Rest.RateLimits;
 
 namespace botbot; // i have no name idea
 
@@ -16,11 +17,14 @@ public static class Global
         if (File.Exists("channels.txt") && File.ReadAllText("channels.txt").Length > 0 )
         {
             channelNames = File.ReadAllText("channels.txt").Split(Environment.NewLine).ToList();
+            channelNames = channelNames.Where(name => !string.IsNullOrWhiteSpace(name)).ToList();
         }
 
         if (File.Exists("ids.txt") && File.ReadAllText("ids.txt").Length > 0)
         {
-            channelIds = File.ReadAllText("ids.txt").Split(Environment.NewLine).Select(long.Parse).ToList();
+            string[] lines = File.ReadAllLines("ids.txt");
+            lines = lines.Where(line => !string.IsNullOrWhiteSpace(line)).ToArray();
+            channelIds = lines.Select(long.Parse).ToList();
         }
     }
 
@@ -77,6 +81,8 @@ internal class Program
         var host = builder.Build();
 
         Global.ReadFile();
+
+        
         host.AddModules(typeof(ChannelManagementModule).Assembly);
         
         await host.RunAsync();
