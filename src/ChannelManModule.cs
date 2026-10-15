@@ -28,8 +28,9 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
     Contexts = [InteractionContextType.Guild])]
     public string AddChannel(string channelName)
     {
+        if (string.IsNullOrWhiteSpace(channelName)) { return "channel name cannot be empty"; }
         channelName = channelName.Trim();
-        channelName = channelName.Length <= 51 ? channelName : channelName.Substring(0, 51);
+        channelName = channelName.Length <= 99 ? channelName : channelName.Substring(0, 99);
         bool s = Global.AddChannel(channelName);
         return s ? $"added {channelName}" : $"channel {channelName} already exists";
     }
@@ -42,7 +43,11 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
         bool s = false;
         foreach (string name in channelNames)
         {
-            s = Global.AddChannel(name) || s;
+            if (string.IsNullOrWhiteSpace(name)) { continue; }
+            string n = name.Trim();
+            n = n.Length <= 99 ? n : n.Substring(0, 99);
+            
+            s = Global.AddChannel(n) || s;
         }
         return s ? $"success" : $"failed";
     }
