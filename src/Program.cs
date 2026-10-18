@@ -2,6 +2,7 @@
 using NetCord.Hosting.Gateway;
 using NetCord.Hosting.Services;
 using NetCord.Hosting.Services.ApplicationCommands;
+using NetCord.Hosting.Services.Commands;
 using NetCord.Rest.RateLimits;
 
 namespace botbot; // i have no name idea
@@ -82,8 +83,7 @@ internal class Program
 
         Global.ReadFile();
 
-        
-        host.AddModules(typeof(ChannelManagementModule).Assembly);
+        host.AddModules(typeof(Program).Assembly);
         
         await host.RunAsync();
     }
