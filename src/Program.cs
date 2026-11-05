@@ -12,6 +12,7 @@ public static class Global
     public static List<string> channelNames = new List<string> { "fail", "fail" };
     public static List<long> channelIds = new List<long> {};
     public static Random Random = new Random();
+    public static long LastShuffle {get; set;}
     
     public static void ReadFile()
     {

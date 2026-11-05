@@ -6,6 +6,7 @@ namespace botbot;
 
 public class ChannelManagementModule : ApplicationCommandModule<ApplicationCommandContext>
 {
+
     [SlashCommand("viber", "test command")]
     public string Viber()
     {
@@ -79,6 +80,12 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
     [SlashCommand("shuffle", "shuffle channel names")]
     public async Task<string> Shuffle()
     {
+        long unix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        long cooldown = Global.LastShuffle > 0 ? unix-Global.LastShuffle : 401;
+
+        if (cooldown <= 400) { return $"wait {400-cooldown} seconds"; }
+        Global.LastShuffle = unix;
+
         string[] names = Global.channelIds.Select(i => Global.GetRandomName()).ToArray();
         if (Context.Guild == null){return "failed";}
         var channels = await Context.Guild.GetChannelsAsync();
