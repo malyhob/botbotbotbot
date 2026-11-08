@@ -141,7 +141,7 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
     }
 
     [SlashCommand("shuffle", "shuffle channel names")]
-    public async Task<string> Shuffle(SlashCommandContext slash)
+    public async Task<string> Shuffle()
     {
         long unix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         long cooldown = ChannelManager.LastShuffle > 0 ? unix-ChannelManager.LastShuffle : 401;
@@ -149,7 +149,7 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
         if (cooldown <= 400) { return $"wait {400-cooldown} seconds"; }
         ChannelManager.LastShuffle = unix;
 
-        PointManager.AddOrRegister(slash.User); // add shuffle point
+        PointManager.AddOrRegister(Context.User); // add shuffle point
 
         string[] names = ChannelManager.channelIds.Select(i => ChannelManager.GetRandomName()).ToArray();
         if (Context.Guild == null){return "failed";}
