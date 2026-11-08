@@ -4,6 +4,69 @@ using System.Text;
 
 namespace botbot;
 
+public static class ChannelManager
+{
+    public static List<string> channelNames = new List<string> { "fail", "fail" };
+    public static List<long> channelIds = new List<long> {};
+    public static Random Random = new Random();
+    public static long LastShuffle {get; set;}
+    
+    public static void ReadFile()
+    {
+        if (File.Exists("channels.txt") && File.ReadAllText("channels.txt").Length > 0 )
+        {
+            channelNames = File.ReadAllText("channels.txt").Split(Environment.NewLine).ToList();
+            channelNames = channelNames.Where(name => !string.IsNullOrWhiteSpace(name)).ToList();
+        }
+
+        if (File.Exists("ids.txt") && File.ReadAllText("ids.txt").Length > 0)
+        {
+            string[] lines = File.ReadAllLines("ids.txt");
+            lines = lines.Where(line => !string.IsNullOrWhiteSpace(line)).ToArray();
+            channelIds = lines.Select(long.Parse).ToList();
+        }
+    }
+
+    public static bool AddChannel(string channelName)
+    {
+        if (!channelNames.Contains(channelName))
+        {
+            channelNames.Add(channelName);
+            File.WriteAllLines("channels.txt", channelNames);
+            return true;
+        }
+        return false;
+    }
+
+    public static bool RemoveChannel(string channelName)
+    {
+        if (channelNames.Contains(channelName))
+        {
+            channelNames.Remove(channelName);
+            File.WriteAllLines("channels.txt", channelNames);
+            return true;
+        }
+        return false;
+    }
+
+    public static string GetRandomName()
+    {
+        return channelNames[Random.Next(channelNames.Count)];
+    }
+
+    public static void AddId(long id)
+    {
+        channelIds.Add(id);
+        File.WriteAllLines("ids.txt", channelIds.Select(i => i.ToString()));
+    }
+
+    public static void RemoveId(long id)
+    {
+        channelIds.Remove(id);
+        File.WriteAllLines("ids.txt", channelIds.Select(i => i.ToString()));
+    }
+}
+
 public class ChannelManagementModule : ApplicationCommandModule<ApplicationCommandContext>
 {
 
@@ -17,7 +80,7 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
     public string LsChannel()
     {
         StringBuilder sb = new StringBuilder();
-        foreach (string name in Global.channelNames)
+        foreach (string name in ChannelManager.channelNames)
         {
             sb.Append(name+ ", ");
         }
@@ -32,7 +95,7 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
         if (string.IsNullOrWhiteSpace(channelName)) { return "channel name cannot be empty"; }
         channelName = channelName.Trim();
         channelName = channelName.Length <= 99 ? channelName : channelName.Substring(0, 99);
-        bool s = Global.AddChannel(channelName);
+        bool s = ChannelManager.AddChannel(channelName);
         return s ? $"added {channelName}" : $"channel {channelName} already exists";
     }
 
@@ -48,7 +111,7 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
             string n = name.Trim();
             n = n.Length <= 99 ? n : n.Substring(0, 99);
             
-            s = Global.AddChannel(n) || s;
+            s = ChannelManager.AddChannel(n) || s;
         }
         return s ? $"success" : $"failed";
     }
@@ -57,7 +120,7 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
     Contexts = [InteractionContextType.Guild])]
     public string RemoveChannel(string channelName)
     {
-        bool s = Global.RemoveChannel(channelName);
+        bool s = ChannelManager.RemoveChannel(channelName);
         return s ? $"removed {channelName}" : $"channel {channelName} not found";
     }
 
@@ -65,7 +128,7 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
     Contexts = [InteractionContextType.Guild])]
     public string AddId(string id)
     {
-        Global.AddId(long.Parse(id));
+        ChannelManager.AddId(long.Parse(id));
         return $"added {id}";
     }
 
@@ -73,24 +136,26 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
     Contexts = [InteractionContextType.Guild])]
     public string RemoveId(string id)
     {
-        Global.RemoveId(long.Parse(id));
+        ChannelManager.RemoveId(long.Parse(id));
         return $"removed {id}";
     }
 
     [SlashCommand("shuffle", "shuffle channel names")]
-    public async Task<string> Shuffle()
+    public async Task<string> Shuffle(SlashCommandContext slash)
     {
         long unix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        long cooldown = Global.LastShuffle > 0 ? unix-Global.LastShuffle : 401;
+        long cooldown = ChannelManager.LastShuffle > 0 ? unix-ChannelManager.LastShuffle : 401;
 
         if (cooldown <= 400) { return $"wait {400-cooldown} seconds"; }
-        Global.LastShuffle = unix;
+        ChannelManager.LastShuffle = unix;
 
-        string[] names = Global.channelIds.Select(i => Global.GetRandomName()).ToArray();
+        PointManager.AddOrRegister(slash.User); // add shuffle point
+
+        string[] names = ChannelManager.channelIds.Select(i => ChannelManager.GetRandomName()).ToArray();
         if (Context.Guild == null){return "failed";}
         var channels = await Context.Guild.GetChannelsAsync();
 
-        foreach (var (name, channelId) in names.Zip(Global.channelIds))
+        foreach (var (name, channelId) in names.Zip(ChannelManager.channelIds))
         {
             var channel = channels.FirstOrDefault(c => c.Id == (ulong)channelId);
             if (channel == null){return "failed";}
