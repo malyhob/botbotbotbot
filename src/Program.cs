@@ -20,6 +20,7 @@ internal class Program
         var host = builder.Build();
 
         ChannelManager.ReadFile();
+        PointManager.ReadFile();
 
         host.AddModules(typeof(Program).Assembly);
         

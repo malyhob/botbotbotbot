@@ -10,18 +10,21 @@ public static class ChannelManager
     public static List<long> channelIds = new List<long> {};
     public static Random Random = new Random();
     public static long LastShuffle {get; set;}
+
+    public const string ChannelFile = "channels.txt";
+    public const string IdFile = "ids.txt";
     
     public static void ReadFile()
     {
-        if (File.Exists("channels.txt") && File.ReadAllText("channels.txt").Length > 0 )
+        if (File.Exists(ChannelFile) && File.ReadAllText(ChannelFile).Length > 0 )
         {
-            channelNames = File.ReadAllText("channels.txt").Split(Environment.NewLine).ToList();
+            channelNames = File.ReadAllText(ChannelFile).Split(Environment.NewLine).ToList();
             channelNames = channelNames.Where(name => !string.IsNullOrWhiteSpace(name)).ToList();
         }
 
-        if (File.Exists("ids.txt") && File.ReadAllText("ids.txt").Length > 0)
+        if (File.Exists(IdFile) && File.ReadAllText(IdFile).Length > 0)
         {
-            string[] lines = File.ReadAllLines("ids.txt");
+            string[] lines = File.ReadAllLines(IdFile);
             lines = lines.Where(line => !string.IsNullOrWhiteSpace(line)).ToArray();
             channelIds = lines.Select(long.Parse).ToList();
         }
@@ -32,7 +35,7 @@ public static class ChannelManager
         if (!channelNames.Contains(channelName))
         {
             channelNames.Add(channelName);
-            File.WriteAllLines("channels.txt", channelNames);
+            File.WriteAllLines(ChannelFile, channelNames);
             return true;
         }
         return false;
@@ -43,7 +46,7 @@ public static class ChannelManager
         if (channelNames.Contains(channelName))
         {
             channelNames.Remove(channelName);
-            File.WriteAllLines("channels.txt", channelNames);
+            File.WriteAllLines(ChannelFile, channelNames);
             return true;
         }
         return false;
@@ -57,13 +60,13 @@ public static class ChannelManager
     public static void AddId(long id)
     {
         channelIds.Add(id);
-        File.WriteAllLines("ids.txt", channelIds.Select(i => i.ToString()));
+        File.WriteAllLines(IdFile, channelIds.Select(i => i.ToString()));
     }
 
     public static void RemoveId(long id)
     {
         channelIds.Remove(id);
-        File.WriteAllLines("ids.txt", channelIds.Select(i => i.ToString()));
+        File.WriteAllLines(IdFile, channelIds.Select(i => i.ToString()));
     }
 }
 
@@ -162,6 +165,6 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
             await channel.ModifyAsync(properties => properties.Name = name);
         }
 
-        return $"shuffled {names.Length} channels";
+        return $"shuffled {names.Length} channels. +1 point";
     }
 }
