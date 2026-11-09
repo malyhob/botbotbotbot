@@ -19,7 +19,7 @@ public static class PointManager
 
     public static int Register(ulong id, string name)
     {
-        RegisteredUser registeredUser = new RegisteredUser() {Id = id, name=name};
+        RegisteredUser registeredUser = new() {Id = id, name=name};
         Registered.Add(registeredUser);
         return Registered.Count-1;
     }
@@ -36,7 +36,7 @@ public static class PointManager
 
         SaveToFile();
     }
-    public static void AddOrRegister(User u)=>AddOrRegister(u.Id,u.Username);
+    public static void AddOrRegister(User u) => AddOrRegister(u.Id, u.GlobalName == null ? u.Username : u.GlobalName);
 
     public static RegisteredUser[] GetTopUsers()
     {
@@ -75,7 +75,7 @@ public class PointManagementModule : ApplicationCommandModule<ApplicationCommand
     {
         RegisteredUser[] top = PointManager.GetTopUsers();
 
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new();
         sb.AppendLine("top shufflers:");
         
         for (int i = 0; i < top.Length; i++)
