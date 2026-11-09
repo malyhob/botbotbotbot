@@ -1,6 +1,5 @@
 using NetCord;
 using NetCord.Services.ApplicationCommands;
-using System.Reflection.Metadata;
 using System.Text;
 
 namespace botbot;
@@ -51,7 +50,7 @@ public static class PointManager
         string[] text = File.ReadAllLines(OutputFile);
         foreach (string entry in text)
         {
-            string[] e = entry.Split(" ");
+            string[] e = entry.Split('—');
             RegisteredUser user = new RegisteredUser() {Id = ulong.Parse(e[0]), name=e[1],points=int.Parse(e[2])};
             Registered.Add(user);
         }
@@ -62,7 +61,7 @@ public static class PointManager
         StringBuilder o = new StringBuilder();
         foreach(RegisteredUser user in Registered)
         {
-            o.AppendLine($"{user.Id} {user.name} {user.points}");
+            o.AppendLine($"{user.Id}—{user.name}—{user.points}");
         }
         File.WriteAllText(OutputFile,o.ToString());
     }
