@@ -2,8 +2,6 @@
 using NetCord.Hosting.Gateway;
 using NetCord.Hosting.Services;
 using NetCord.Hosting.Services.ApplicationCommands;
-using NetCord.Hosting.Services.Commands;
-using NetCord.Rest.RateLimits;
 
 namespace botbot; // i have no name idea
 
@@ -19,9 +17,10 @@ internal class Program
         
         var host = builder.Build();
 
-        ChannelManager.ReadFile();
-        PointManager.ReadFile();
-
+        await DatabaseManager.SetupAsync();
+        await ChannelManager.ReadFile();
+        await PointManager.ReadFile();
+        
         host.AddModules(typeof(Program).Assembly);
         
         await host.RunAsync();
