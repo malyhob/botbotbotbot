@@ -1,52 +1,48 @@
 using NetCord.Services.ApplicationCommands;
 using NetCord;
 using System.Text;
+using Microsoft.Data.Sqlite;
 
 namespace botbot;
 
 public static class ChannelManager
 {
-    public static List<string> channelNames = new List<string> { "fail", "fail" };
+    public static List<string> channelNames = new List<string>();
     public static List<long> channelIds = new List<long> {};
     public static Random Random = new Random();
     public static long LastShuffle {get; set;}
 
-    public const string ChannelFile = "channels.txt";
-    public const string IdFile = "ids.txt";
+    private const string ChannelTable = "Channels";
+    private const string IdTable = "Ids";
+    private const string ChannelQuery = "SELECT * from "+ChannelTable;
+    private const string IdQuery = "SELECT * from "+IdTable;
     
-    public static void ReadFile()
+    public static async Task ReadFile()
     {
-        if (File.Exists(ChannelFile) && File.ReadAllText(ChannelFile).Length > 0 )
-        {
-            channelNames = File.ReadAllText(ChannelFile).Split(Environment.NewLine).ToList();
-            channelNames = channelNames.Where(name => !string.IsNullOrWhiteSpace(name)).ToList();
-        }
+        var re = await DatabaseManager.ExecuteReaderAsync(ChannelQuery, null);
+        channelNames.AddRange(re.Select(row => Convert.ToString(row[0])!).Where(s => !string.IsNullOrEmpty(s))!);
 
-        if (File.Exists(IdFile) && File.ReadAllText(IdFile).Length > 0)
-        {
-            string[] lines = File.ReadAllLines(IdFile);
-            lines = lines.Where(line => !string.IsNullOrWhiteSpace(line)).ToArray();
-            channelIds = lines.Select(long.Parse).ToList();
-        }
+        var re2 = await DatabaseManager.ExecuteReaderAsync(IdQuery, null);
+        channelIds.AddRange(re2.Select(static row => Convert.ToInt64(row[0])));
     }
 
-    public static bool AddChannel(string channelName)
+    public static async Task<bool> AddChannel(string channelName)
     {
         if (!channelNames.Contains(channelName))
         {
             channelNames.Add(channelName);
-            File.WriteAllLines(ChannelFile, channelNames);
+            await DatabaseManager.Insert(ChannelTable,channelName);
             return true;
         }
         return false;
     }
 
-    public static bool RemoveChannel(string channelName)
+    public static async Task<bool> RemoveChannel(string channelName)
     {
         if (channelNames.Contains(channelName))
         {
             channelNames.Remove(channelName);
-            File.WriteAllLines(ChannelFile, channelNames);
+            await DatabaseManager.Delete(ChannelTable,channelName);
             return true;
         }
         return false;
@@ -56,17 +52,16 @@ public static class ChannelManager
     {
         return channelNames[Random.Next(channelNames.Count)];
     }
-
-    public static void AddId(long id)
+    public static async Task AddId(long id)
     {
         channelIds.Add(id);
-        File.WriteAllLines(IdFile, channelIds.Select(i => i.ToString()));
+        await DatabaseManager.Insert(IdTable,id);
     }
 
-    public static void RemoveId(long id)
+    public static async Task RemoveId(long id)
     {
         channelIds.Remove(id);
-        File.WriteAllLines(IdFile, channelIds.Select(i => i.ToString()));
+        await DatabaseManager.Delete(IdTable,id);
     }
 }
 
@@ -93,18 +88,18 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
 
     [SlashCommand("addchannel", "adds a channel name",
     Contexts = [InteractionContextType.Guild])]
-    public string AddChannel(string channelName)
+    public async Task<string> AddChannel(string channelName)
     {
         if (string.IsNullOrWhiteSpace(channelName)) { return "channel name cannot be empty"; }
         channelName = channelName.Trim();
         channelName = channelName.Length <= 99 ? channelName : channelName.Substring(0, 99);
-        bool s = ChannelManager.AddChannel(channelName);
+        bool s = await ChannelManager.AddChannel(channelName);
         return s ? $"added {channelName}" : $"channel {channelName} already exists";
     }
 
     [SlashCommand("addchannels", "adds multiple channel names, split by /",
     Contexts = [InteractionContextType.Guild])]
-    public string AddChannelGroup(string channelName)
+    public async Task<string> AddChannelGroup(string channelName)
     {
         string[] channelNames = channelName.Split('/');
         bool s = false;
@@ -114,32 +109,32 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
             string n = name.Trim();
             n = n.Length <= 99 ? n : n.Substring(0, 99);
             
-            s = ChannelManager.AddChannel(n) || s;
+            s = await ChannelManager.AddChannel(n) || s;
         }
         return s ? $"success" : $"failed";
     }
 
     [SlashCommand("removechannel", "removes a channel name",DefaultGuildPermissions = Permissions.ManageChannels,
     Contexts = [InteractionContextType.Guild])]
-    public string RemoveChannel(string channelName)
+    public async Task<string> RemoveChannel(string channelName)
     {
-        bool s = ChannelManager.RemoveChannel(channelName);
+        bool s = await ChannelManager.RemoveChannel(channelName);
         return s ? $"removed {channelName}" : $"channel {channelName} not found";
     }
 
     [SlashCommand("addid", "adds a channel to shuffle",DefaultGuildPermissions = Permissions.ManageChannels,
     Contexts = [InteractionContextType.Guild])]
-    public string AddId(string id)
+    public async Task<string> AddId(string id)
     {
-        ChannelManager.AddId(long.Parse(id));
+        await ChannelManager.AddId(long.Parse(id));
         return $"added {id}";
     }
 
     [SlashCommand("removeid", "removes a channel from shuffle",DefaultGuildPermissions = Permissions.ManageChannels,
     Contexts = [InteractionContextType.Guild])]
-    public string RemoveId(string id)
+    public async Task<string> RemoveId(string id)
     {
-        ChannelManager.RemoveId(long.Parse(id));
+        await ChannelManager.RemoveId(long.Parse(id));
         return $"removed {id}";
     }
 

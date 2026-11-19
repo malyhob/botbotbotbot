@@ -4,6 +4,4 @@ x64/
 [Bb]in/
 [Oo]bj/
 appsettings.json
-channels.txt
-ids.txt
-points.txt
+botbot.db

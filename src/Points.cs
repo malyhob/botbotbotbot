@@ -1,6 +1,9 @@
 using NetCord;
 using NetCord.Services.ApplicationCommands;
 using System.Text;
+using Microsoft.Data.Sqlite;
+using NetCord.Rest;
+using System.ComponentModel;
 
 namespace botbot;
 
@@ -13,8 +16,11 @@ public struct RegisteredUser
 
 public static class PointManager
 {
+    // todo: migrate completely to SQL
     public static List<RegisteredUser> Registered = new List<RegisteredUser>();
-    private const string OutputFile = "points.txt";
+    private static string UserQuery = @"
+        SELECT * from Users
+    ";
 
     public static int Register(ulong id, string name)
     {
@@ -33,7 +39,7 @@ public static class PointManager
         u.points++;
         Registered[index] = u;
 
-        SaveToFile();
+        _ = SaveToFile(u);
     }
     public static void AddOrRegister(User u) => AddOrRegister(u.Id, u.GlobalName == null ? u.Username : u.GlobalName);
 
@@ -43,28 +49,21 @@ public static class PointManager
         return ar.ToArray();
     }
 
-    public static void ReadFile()
+    public static async Task ReadFile()
     {
-        if (!File.Exists(OutputFile) || File.ReadAllText(OutputFile).Length < 1){return;}
-
-        string[] text = File.ReadAllLines(OutputFile);
-        foreach (string entry in text)
+        var re = await DatabaseManager.ExecuteReaderAsync(UserQuery,null);
+        foreach (object[] v in re)
         {
-            string[] e = entry.Split('—');
-            RegisteredUser user = new RegisteredUser() {Id = ulong.Parse(e[0]), name=e[1],points=int.Parse(e[2])};
-            Registered.Add(user);
+            Registered.Add(new RegisteredUser 
+            { 
+                Id = Convert.ToUInt64(v[0]),
+                name = v[1] is DBNull ? "": (string)v[1], 
+                points = Convert.ToInt32(v[2]) 
+            });
         }
     }
 
-    public static void SaveToFile()
-    {
-        StringBuilder o = new StringBuilder();
-        foreach(RegisteredUser user in Registered)
-        {
-            o.AppendLine($"{user.Id}—{user.name}—{user.points}");
-        }
-        File.WriteAllText(OutputFile,o.ToString());
-    }
+    public static async Task SaveToFile(RegisteredUser u) => await DatabaseManager.UpsertUser(u.Id, u.name, u.points);
 }
 
 public class PointManagementModule : ApplicationCommandModule<ApplicationCommandContext>
