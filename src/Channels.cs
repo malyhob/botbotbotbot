@@ -17,7 +17,7 @@ public static class ChannelManager
     private const string ChannelQuery = "SELECT * from "+ChannelTable;
     private const string IdQuery = "SELECT * from "+IdTable;
     
-    public static async Task ReadFile()
+    public static async Task Initialize()
     {
         var re = await DatabaseManager.ExecuteReaderAsync(ChannelQuery, null);
         channelNames.AddRange(re.Select(row => Convert.ToString(row[0])!).Where(s => !string.IsNullOrEmpty(s))!);

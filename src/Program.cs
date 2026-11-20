@@ -13,13 +13,15 @@ internal class Program
         var builder = Host.CreateApplicationBuilder(args);
         builder.Services
             .AddDiscordGateway()
-            .AddApplicationCommands();
+            .AddApplicationCommands()
+            .AddGatewayHandlers(typeof(Program).Assembly);
         
         var host = builder.Build();
 
         await DatabaseManager.SetupAsync();
-        await ChannelManager.ReadFile();
-        await PointManager.ReadFile();
+        await ChannelManager.Initialize();
+        await PointManager.Initialize();
+        await PeakBoardHandler.Initialize(ulong.Parse(builder.Configuration["PeakChannel"] ?? "0"),int.Parse(builder.Configuration["MinimumReactions"] ?? "0"));
         
         host.AddModules(typeof(Program).Assembly);
         

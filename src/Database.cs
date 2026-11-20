@@ -80,7 +80,6 @@ static class DatabaseManager
         SqliteParameter[] param = { new SqliteParameter("$value", value) };
 
         string query = InsertQuery.Replace("{table}",into);
-        Console.WriteLine(query);
         await ExecuteScalarAsync(query,param);
     }
 
@@ -89,7 +88,6 @@ static class DatabaseManager
         SqliteParameter[] param = { new SqliteParameter("$value", value) };
 
         string query = DeleteQuery.Replace("{table}",into);
-        Console.WriteLine(query);
         await ExecuteScalarAsync(query,param);
     }
 
@@ -120,6 +118,9 @@ static class DatabaseManager
                 );
                 CREATE TABLE IF NOT EXISTS Channels (
                     Field TEXT PRIMARY KEY
+                );
+                CREATE TABLE IF NOT EXISTS Peak (
+                    Field INTEGER PRIMARY KEY
                 );
                 ";
 

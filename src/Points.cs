@@ -49,7 +49,7 @@ public static class PointManager
         return ar.ToArray();
     }
 
-    public static async Task ReadFile()
+    public static async Task Initialize()
     {
         var re = await DatabaseManager.ExecuteReaderAsync(UserQuery,null);
         foreach (object[] v in re)
