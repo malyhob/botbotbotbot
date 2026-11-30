@@ -48,7 +48,6 @@ internal class Program
 
         await DatabaseManager.SetupAsync();
         await ChannelManager.Initialize();
-        await PointManager.Initialize();
         await PeakBoardHandler.Initialize(ulong.Parse(builder.Configuration["PeakBoard:PeakChannel"] ?? "0"),int.Parse(builder.Configuration["PeakBoard:MinimumReactions"] ?? "0"));
         
         // i want this dead.

@@ -40,14 +40,12 @@ public static class PointManager
 
     public static async Task AddOrRegister(ulong id, string username)
     {
-        Console.WriteLine(username);
         RegisteredUser? result = await GetUser(id);
         if (result.HasValue == false) {result = await Register(id,username);}
 
         RegisteredUser user = result.Value;
         user.name = username;
         user.points += 1;
-        Console.WriteLine(user.points);
         _ = UpsertUser(user);
     }
 
@@ -58,12 +56,6 @@ public static class PointManager
         var result = await DatabaseManager.ExecuteReaderAsync(TopQuery,null);
         RegisteredUser[] users = result.Select(a=>new RegisteredUser {Id = Convert.ToUInt64(a[0]), name = (string) a[1], points = Convert.ToInt32(a[2])}).ToArray();
         return users;
-    }
-
-    public static async Task Initialize()
-    {
-        // database is already initialized
-        return;
     }
 
     public static async Task UpsertUser(RegisteredUser u) => await DatabaseManager.UpsertUser(u.Id, u.name, u.points);

@@ -44,7 +44,6 @@ public class MessageReactionAddHandler(RestClient client) : IMessageReactionAddG
         if (reactions.Length < PeakBoardHandler.MinimumReactions) { return; }
 
         ulong sentMessageId = Convert.ToUInt64(await PeakBoardHandler.GetAsync(args.MessageId));
-        Console.WriteLine(sentMessageId);
 
         // convert the emoji to a string (IMPLEMENT .ToString() NETCORD WHAT ARE WE DOING)
         var stringEmoji = args.Emoji.Id is ulong eid ? (args.Emoji.Animated ? $"<a:{args.Emoji.Name}:{eid}>" : $"<:{args.Emoji.Name}:{eid}>") : emoji.Name!;
