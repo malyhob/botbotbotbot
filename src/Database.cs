@@ -13,6 +13,13 @@ static class DatabaseManager
         INSERT into {table} (Field)
         VALUES ($value);
     ";
+    private const string PeakUpsertQuery = @"
+        INSERT into PeakBoard (Message,Sent,Reactions)
+        VALUES ($msg,$sent,$reactions)
+        ON CONFLICT(Message) DO UPDATE SET
+            Reactions = $reactions
+    ";
+
     private const string DeleteQuery = @"
         DELETE from {table}
         WHERE Field = $value   
@@ -61,7 +68,7 @@ static class DatabaseManager
         }
     }
 
-    public static async Task ExecuteScalarAsync(string commandText, IEnumerable<SqliteParameter>? parameters)
+    public static async Task<object?> ExecuteScalarAsync(string commandText, IEnumerable<SqliteParameter>? parameters)
     {
         using (SqliteConnection connection = await OpenAsync())
         {
@@ -70,7 +77,7 @@ static class DatabaseManager
                 command.CommandText = commandText;
                 if (parameters != null) command.Parameters.AddRange(parameters);
 
-                await command.ExecuteScalarAsync();
+                return await command.ExecuteScalarAsync();
             }
         }
     }
@@ -101,6 +108,16 @@ static class DatabaseManager
         await ExecuteScalarAsync(UserUpsertQuery,param);
     }
 
+    public static async Task UpsertPeak(ulong message, ulong sent, int reactions) // todo: don't hardcode this either
+    {
+        SqliteParameter[] param = new SqliteParameter[3];
+        param[0] = new SqliteParameter("$msg",message);
+        param[1] = new SqliteParameter("$sent",sent);
+        param[2] = new SqliteParameter("$reactions",reactions);
+
+        await ExecuteScalarAsync(PeakUpsertQuery,param);
+    }
+
     public static async Task SetupAsync()
     {
         using (SqliteConnection connection = await OpenAsync())
@@ -119,8 +136,10 @@ static class DatabaseManager
                 CREATE TABLE IF NOT EXISTS Channels (
                     Field TEXT PRIMARY KEY
                 );
-                CREATE TABLE IF NOT EXISTS Peak (
-                    Field INTEGER PRIMARY KEY
+                CREATE TABLE IF NOT EXISTS PeakBoard (
+                    Message INTEGER PRIMARY KEY,
+                    Sent INTEGER NOT NULL,
+                    Reactions INTEGER NOT NULL DEFAULT 0
                 );
                 ";
 

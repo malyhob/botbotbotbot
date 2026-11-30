@@ -7,8 +7,8 @@ namespace botbot;
 
 public static class ChannelManager
 {
-    public static List<string> channelNames = new List<string>();
-    public static List<long> channelIds = new List<long> {};
+    public static List<string> channelNames = new List<string>(); // todo: use SQL
+    public static List<long> channelIds = new List<long> {}; // todo: use SQL
     public static Random Random = new Random();
     public static long LastShuffle {get; set;}
 
@@ -65,6 +65,7 @@ public static class ChannelManager
     }
 }
 
+[Module("Channels")]
 public class ChannelManagementModule : ApplicationCommandModule<ApplicationCommandContext>
 {
 
@@ -147,7 +148,7 @@ public class ChannelManagementModule : ApplicationCommandModule<ApplicationComma
         if (cooldown <= 400) { return $"wait {400-cooldown} seconds"; }
         ChannelManager.LastShuffle = unix;
 
-        PointManager.AddOrRegister(Context.User); // add shuffle point
+        await PointManager.AddOrRegister(Context.User); // add shuffle point
 
         string[] names = ChannelManager.channelIds.Select(i => ChannelManager.GetRandomName()).ToArray();
         if (Context.Guild == null){return "failed";}
