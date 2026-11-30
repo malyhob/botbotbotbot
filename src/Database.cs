@@ -8,7 +8,7 @@ namespace botbot;
 // have you ever queried with your life on the line?
 static class DatabaseManager
 {
-    private const string ConnectionString = "Data Source=botbot.db";
+    private static string ConnectionString = "Data Source=botbot.db";
     private const string InsertQuery = @"
         INSERT into {table} (Field)
         VALUES ($value);
@@ -118,8 +118,9 @@ static class DatabaseManager
         await ExecuteScalarAsync(PeakUpsertQuery,param);
     }
 
-    public static async Task SetupAsync()
+    public static async Task SetupAsync(string cheese)
     {
+        ConnectionString = "Data Source="+cheese;
         using (SqliteConnection connection = await OpenAsync())
         {
             using (SqliteCommand command = connection.CreateCommand())

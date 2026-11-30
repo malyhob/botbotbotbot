@@ -1,0 +1,12 @@
+{
+  "Discord": {
+    "Token": "token"
+  },
+  "Modules": ["Channels","Points","PeakBoard"],
+  "Database": "botbot.db",
+
+  "PeakBoard": {
+    "PeakChannel": 1234,
+    "MinimumReactions": 2
+  }
+}

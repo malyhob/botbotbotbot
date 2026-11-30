@@ -46,7 +46,7 @@ internal class Program
         
         var host = builder.Build();
 
-        await DatabaseManager.SetupAsync();
+        await DatabaseManager.SetupAsync(builder.Configuration["Database"] ?? "botbot.db");
         await ChannelManager.Initialize();
         await PeakBoardHandler.Initialize(ulong.Parse(builder.Configuration["PeakBoard:PeakChannel"] ?? "0"),int.Parse(builder.Configuration["PeakBoard:MinimumReactions"] ?? "0"));
         
