@@ -6,9 +6,9 @@ using NetCord.Hosting.Services;
 using NetCord.Hosting.Services.ApplicationCommands;
 using NetCord.Services.ApplicationCommands;
 
-namespace botbot; // i have no name idea
+namespace botbot;
 
-// determine what module the class belongs to, to disable it if unwanted
+// to disable it if unwanted
 [AttributeUsage(AttributeTargets.Class)]
 public class ModuleAttribute(string name) : System.Attribute 
 {
@@ -38,7 +38,7 @@ internal class Program
             .AddDiscordGateway()
             .AddApplicationCommands();
 
-        // enable gateway handlers
+        // enable gateway handlers, module system
         foreach (var type in enabled.Where(a=>typeof(IGatewayHandler).IsAssignableFrom(a)))
         {
             builder.Services.AddGatewayHandler(type);
@@ -51,7 +51,7 @@ internal class Program
         await PeakBoardHandler.Initialize(ulong.Parse(builder.Configuration["PeakBoard:PeakChannel"] ?? "0"),int.Parse(builder.Configuration["PeakBoard:MinimumReactions"] ?? "0"));
         
         // i want this dead.
-        // enable application commands
+        // enable application commands, module system
         foreach (var type in enabled.Where(a=>a.IsAssignableTo(typeof(ApplicationCommandModule<ApplicationCommandContext>))))
         {
             host.AddApplicationCommandModule(type);

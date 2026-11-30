@@ -4,7 +4,6 @@ using Microsoft.VisualBasic;
 
 namespace botbot;
 
-// bog standard sql
 // have you ever queried with your life on the line?
 static class DatabaseManager
 {
