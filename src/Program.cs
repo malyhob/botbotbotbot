@@ -2,7 +2,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using NetCord.Hosting.Gateway;
-using NetCord.Hosting.Services;
 using NetCord.Hosting.Services.ApplicationCommands;
 using NetCord.Services.ApplicationCommands;
 
@@ -45,10 +44,11 @@ internal class Program
         }
         
         var host = builder.Build();
-
         await DatabaseManager.SetupAsync(builder.Configuration["Database"] ?? "botbot.db");
-        await ChannelManager.Initialize();
-        await PeakBoardHandler.Initialize(ulong.Parse(builder.Configuration["PeakBoard:PeakChannel"] ?? "0"),int.Parse(builder.Configuration["PeakBoard:MinimumReactions"] ?? "0"));
+
+        if (enabledString.Contains("Channels")) await ChannelManager.Initialize();
+        if (enabledString.Contains("PeakBoard")) await PeakBoardHandler.Initialize(ulong.Parse(builder.Configuration["PeakBoard:PeakChannel"] ?? "0"),int.Parse(builder.Configuration["PeakBoard:MinimumReactions"] ?? "0"));
+        if (enabledString.Contains("Misc")) Misc.Initialize(builder.Configuration["Misc:ServerUrl"] ?? "",builder.Configuration["Misc:EmbedImageUrl"] ?? "");
         
         // i want this dead.
         // enable application commands, module system

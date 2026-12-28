@@ -1,7 +1,4 @@
-using System.Data;
 using Microsoft.Data.Sqlite;
-using Microsoft.VisualBasic;
-
 namespace botbot;
 
 // have you ever queried with your life on the line?

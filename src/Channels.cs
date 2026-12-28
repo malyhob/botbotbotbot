@@ -1,7 +1,6 @@
 using NetCord.Services.ApplicationCommands;
 using NetCord;
 using System.Text;
-using Microsoft.Data.Sqlite;
 
 namespace botbot;
 
@@ -68,13 +67,6 @@ public static class ChannelManager
 [Module("Channels")]
 public class ChannelManagementModule : ApplicationCommandModule<ApplicationCommandContext>
 {
-
-    [SlashCommand("viber", "test command")]
-    public string Viber()
-    {
-        return "vajber";
-    }
-
     [SlashCommand("lschannel", "list channel names")]
     public string LsChannel()
     {
