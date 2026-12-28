@@ -2,11 +2,15 @@
   "Discord": {
     "Token": "token"
   },
-  "Modules": ["Channels","Points","PeakBoard"],
+  "Modules": ["Channels","Points","PeakBoard","Misc"],
   "Database": "botbot.db",
 
   "PeakBoard": {
     "PeakChannel": 1234,
     "MinimumReactions": 2
+  },
+  "Misc": {
+    "ServerUrl": "https://connect.gearstation.top/status",
+    "EmbedImageUrl": "https://raw.githubusercontent.com/gear-station/Gear-Station/refs/heads/Gear-Dev/Resources/Textures/_Gearstation/Logo/icon/icon-64.png"
   }
 }
