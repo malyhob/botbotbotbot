@@ -10,3 +10,4 @@ available modules:
 - "Channels": a public /shuffle command that randomly changes the names of select channels
 - "Points": points that track how many times a user has shuffled
 - "PeakBoard": messages with a certain amount of reactions are forwarded to a channel
+- "Misc": misc. commands, currently /status to ping a space station 14 server and /viber to ping the bot
